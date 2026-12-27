@@ -195,8 +195,9 @@ a { color: var(--primary); }
     border-top: none;
     padding: 0 5px;
 }
-.leaflet-bottom.leaflet-left .leaflet-control { margin-left: var(--gap); margin-bottom: 8px; }
-.leaflet-bottom.leaflet-left .leaflet-control:first-child { margin-bottom: var(--gap); }
+/* Leaflet stacks bottom controls upward: the last one sits on the map's edge */
+.leaflet-bottom.leaflet-left .leaflet-control { margin-left: var(--gap); margin-bottom: 6px; }
+.leaflet-bottom.leaflet-left .leaflet-control:last-child { margin-bottom: var(--gap); }
 .leaflet-control-attribution {
     background: rgba(255,255,255,0.85) !important;
     font-size: 10px !important;
@@ -329,6 +330,8 @@ a { color: var(--primary); }
 }
 .report-table th { font-weight: 500; color: var(--text-2); padding-right: 12px; width: 38%; }
 .report-table td { color: var(--ink); white-space: nowrap; padding-left: 8px; }
+.report-table tr > :first-child { padding-left: 0; }
+.report-table tr > :last-child { padding-right: 0; }
 .report-table.kv td { white-space: normal; }
 .report-table .muted { color: var(--muted); font-weight: 400; }
 .big-val {
