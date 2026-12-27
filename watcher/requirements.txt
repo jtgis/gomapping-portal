@@ -1,0 +1,4 @@
+requests>=2.31
+boto3>=1.34
+pyodm>=1.5.11
+PyYAML>=6.0

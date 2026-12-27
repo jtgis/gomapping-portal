@@ -1,0 +1,52 @@
+# Copy to /etc/nbdrone/config.yaml and fill in. Keep this file readable by the
+# watcher user only (chmod 600): it holds keys that can read and change every job.
+# Any secret below can instead come from the environment file (see deploy/).
+
+supabase:
+  url: https://YOUR-PROJECT-REF.supabase.co
+  service_role_key: ""        # Supabase > Project Settings > API keys > secret / service_role
+
+r2:
+  account_id: ""              # Cloudflare dashboard > R2 > Account ID
+  access_key_id: ""           # R2 API token (Object Read & Write, this bucket only)
+  secret_access_key: ""
+  bucket: nbdronemap
+
+paths:
+  nas_root: /mnt/nas/drone    # NAS share mounted on this VM; every job gets a folder here
+  work_dir: /var/lib/nbdrone/work   # local scratch, emptied after each job
+
+nodeodm:
+  host: localhost
+  port: 3000
+  token: ""
+
+poll_seconds: 60              # how often to look for new work (also keeps Supabase awake)
+sweep_minutes: 30             # how often to take down expired results
+delete_raw_from_r2: true      # remove uploaded photos from R2 once they are safe on the NAS
+publish_only_requested: true  # upload only the products the customer ticked (+ report)
+contour_interval_m: 1.0
+
+preview:
+  enabled: true
+  size: 2048                  # longest side of the web preview image, pixels
+
+# Added on top of the built-in defaults; per-job options set in the portal win.
+odm_options:
+  orthophoto-resolution: 2
+  cog: true
+  pc-quality: medium
+  feature-quality: high
+
+notify:
+  portal_url: https://drone.gomapping.ca/   # used in "please approve" links
+  ntfy_server: https://ntfy.sh
+  ntfy_topic: ""              # pick a long random topic name and subscribe in the ntfy app
+  admin_email: ""             # optional email for approval requests (needs smtp below)
+  customer_on_delivery: false # also email the customer when a bill is ready and when results go up
+  smtp:
+    host: ""
+    port: 587
+    user: ""
+    password: ""
+    from: ""

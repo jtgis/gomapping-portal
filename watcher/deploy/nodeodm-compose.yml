@@ -1,0 +1,13 @@
+# NodeODM on the processing VM. Only the watcher on this VM talks to it,
+# so it listens on localhost only.
+services:
+  nodeodm:
+    image: opendronemap/nodeodm:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    command: ["--max_concurrency", "4", "--cleanup_tasks_after", "1440"]
+    volumes:
+      - nodeodm-data:/var/www/data
+volumes:
+  nodeodm-data:

@@ -1,0 +1,18 @@
+[Unit]
+Description=nbdronemap watcher (portal -> NodeODM -> NAS -> portal)
+After=network-online.target docker.service remote-fs.target
+Wants=network-online.target
+RequiresMountsFor=/mnt/nas/drone
+
+[Service]
+Type=simple
+User=nbdrone
+Group=nbdrone
+WorkingDirectory=/opt/nbdronemap/watcher
+EnvironmentFile=-/etc/nbdrone/env
+ExecStart=/opt/nbdronemap/watcher/.venv/bin/python -m nbdrone_watcher --config /etc/nbdrone/config.yaml run
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

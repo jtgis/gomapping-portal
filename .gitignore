@@ -1,0 +1,21 @@
+# Installer answers (hold your passwords and keys). Keep them on the Proxmox host only.
+nbdrone-install.conf
+*.conf
+
+# Filled-in copies of the setup values sheet. Keep the filled sheet outside this repo.
+*setup values*filled*
+*setup-values*filled*
+*filled*.xlsx
+
+# Local environment and secrets
+.env
+.env.*
+watcher/config.yaml
+
+# Python and test leftovers
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Archives
+*.zip
