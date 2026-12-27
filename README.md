@@ -4,13 +4,14 @@ The customer portal for **gomapping** drone mapping. Customers make an account, 
 
 **Address:** drone.gomapping.ca
 
-The look (colours, type, the placeholder mark) is described in [brand/README.md](brand/README.md). To check it without accounts, open `docs/style-preview.html`.
+The look (wordmark, colours, type) is described in [brand/README.md](brand/README.md). To check it without accounts, open `docs/style-preview.html`.
 
 ---
 
 ## Features
 
 - **Accounts**: email and password sign-up, password reset, profile with name, company and phone.
+- **Private by default**: signed-out visitors see only the sign-in screen, with no map or menu. The data is guarded by row-level security either way.
 - **Request a flight**: draw an outline or a box on the map, add a wanted-by date, the products wanted and notes.
 - **Quotes**: you send a price and a note from the admin side; the customer accepts or declines in the portal.
 - **Upload for processing**: drag in JPG, TIFF, DNG or ZIP files (GCP and geo files too); uploads go straight to storage and can be resumed.

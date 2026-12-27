@@ -9,6 +9,19 @@
     let signedIn = false;
     let recovering = false;
 
+    // Signed out: only the sign-in card shows (no map, no menu). The map is
+    // made the first time someone signs in. The data itself is protected by
+    // row level security in Supabase, whatever the page shows.
+    function showSignedOut() {
+        document.body.classList.add('signed-out');
+        setActive(null);
+    }
+    function showApp() {
+        document.body.classList.remove('signed-out');
+        PortalMap.init();
+        if (PortalMap.map) PortalMap.map.invalidateSize();
+    }
+
     // Mark which main button's view is showing
     function setActive(id) {
         document.querySelectorAll('.bb-btn').forEach(b => b.classList.toggle('active', b.id === id));
@@ -33,12 +46,14 @@
         signedIn = !!session;
         if (!signedIn) {
             $('bb-admin').hidden = true;
-            setActive(null);
             PortalMap.showJobs([]);
+            PortalMap.clearFocus();
+            showSignedOut();
             Views.signIn();
             return;
         }
-        if (recovering) return Views.newPassword();
+        if (recovering) { showSignedOut(); return Views.newPassword(); }
+        showApp();
         const p = await refreshProfile();
         // Links like #job=<id> (from the watcher's notifications) open that job.
         // Stripe sends customers back to #job=<id>&paid=1 after they pay.
@@ -53,13 +68,12 @@
     }
 
     function start() {
+        showSignedOut();
         if (PortalConfig.SUPABASE_URL.includes('YOUR-PROJECT-REF')) {
-            PortalMap.init();
             Views.initPanel();
             Views.panel('Almost there', '', '<div class="msg info">Add your Supabase project address and anon key to js/config.js. See docs/BUILD-BOOK.md, step 6.</div>');
             return;
         }
-        PortalMap.init();
         Views.initPanel();
 
         $('bb-jobs').onclick = needSignIn(Views.jobs, 'bb-jobs');
@@ -70,7 +84,7 @@
 
         let first = true;
         Api.auth.onChange((event, session) => {
-            if (event === 'PASSWORD_RECOVERY') { recovering = true; signedIn = true; return Views.newPassword(); }
+            if (event === 'PASSWORD_RECOVERY') { recovering = true; signedIn = true; showSignedOut(); return Views.newPassword(); }
             if (event === 'USER_UPDATED' && recovering) { recovering = false; }
             // Only redraw on real changes, not on silent token refreshes.
             if (event === 'SIGNED_IN' && signedIn && !first) return;

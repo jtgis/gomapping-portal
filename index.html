@@ -4,30 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>gomapping · drone mapping portal</title>
-    <meta name="theme-color" content="#0c1b2a">
+    <meta name="theme-color" content="#ffffff">
     <meta name="description" content="gomapping drone mapping. Request a drone mapping flight or send your own drone imagery for processing, then view and download the results.">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
           integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" crossorigin="" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/portal.css" />
 </head>
-<body>
+<body class="signed-out">
 
     <!-- Header: brand and main navigation (the navigation moves to a tab bar on phones) -->
     <header class="app-header">
         <a class="brand" href="./" aria-label="gomapping drone mapping portal, home">
-            <svg class="brand-mark" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
-                <rect x="0.75" y="0.75" width="24.5" height="24.5" rx="2" fill="#0c1b2a" stroke="#ffffff" stroke-width="1.5"/>
-                <rect x="3" y="3" width="10" height="10" fill="#e8a317"/>
-                <rect x="13" y="13" width="10" height="10" fill="#e8a317"/>
-                <rect x="3" y="13" width="10" height="10" fill="#ffffff"/>
-                <rect x="13" y="3" width="10" height="10" fill="#ffffff"/>
-            </svg>
             <span class="brand-name">gomapping</span>
             <span class="brand-sub">Drone mapping</span>
         </a>

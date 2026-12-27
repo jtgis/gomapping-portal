@@ -16,7 +16,9 @@ const PortalMap = (function () {
     let drawHandler = null;
     let hintEl = null;
 
+    // The map is made only after sign-in. Until then these calls do nothing.
     function init() {
+        if (map) return map;
         map = L.map('map', {
             center: PortalConfig.MAP_CENTER,
             zoom: PortalConfig.MAP_ZOOM,
@@ -73,11 +75,12 @@ const PortalMap = (function () {
         base[currentBase].bringToBack();
     }
 
-    // Job areas: thin white outline; the job in view and the area being drawn: survey amber
-    const STYLE = { color: '#ffffff', weight: 1.5, dashArray: '5 4', fillColor: '#0d6b73', fillOpacity: 0.12 };
-    const FOCUS = { color: '#e8a317', weight: 2.5, fillColor: '#e8a317', fillOpacity: 0.10 };
+    // Job areas: thin dashed white outline. The job in view and the area being drawn: solid white.
+    const STYLE = { color: '#ffffff', weight: 1.5, dashArray: '5 4', fill: false };
+    const FOCUS = { color: '#ffffff', weight: 2.5, fillColor: '#ffffff', fillOpacity: 0.12 };
 
     function showJobs(jobs, onClick) {
+        if (!map) return;
         jobLayer.clearLayers();
         (jobs || []).forEach(j => {
             if (!j.area) return;
@@ -89,6 +92,7 @@ const PortalMap = (function () {
     }
 
     function focusJob(j) {
+        if (!map) return;
         focusLayer.clearLayers();
         clearPreview();
         if (!j || !j.area) return;
@@ -97,20 +101,22 @@ const PortalMap = (function () {
         map.fitBounds(l.getBounds(), { padding: [60, 60], maxZoom: 18 });
     }
 
-    function clearFocus() { focusLayer.clearLayers(); clearPreview(); }
+    function clearFocus() { if (!map) return; focusLayer.clearLayers(); clearPreview(); }
 
     function showPreview(url, bounds) {
+        if (!map) return;
         clearPreview();
         if (!url || !bounds) return;
         previewLayer = L.imageOverlay(url, bounds, { pane: 'previewPane', opacity: 1 }).addTo(map);
         map.fitBounds(bounds, { padding: [40, 40] });
     }
     function clearPreview() {
-        if (previewLayer) { map.removeLayer(previewLayer); previewLayer = null; }
+        if (map && previewLayer) { map.removeLayer(previewLayer); previewLayer = null; }
     }
 
     // ---- Drawing a request area ----
     function startDraw(onDone, shape) {
+        if (!map) return;
         stopDraw();
         clearDrawn();
         const opts = { shapeOptions: FOCUS, showArea: false, allowIntersection: false };
@@ -129,12 +135,13 @@ const PortalMap = (function () {
         });
     }
     function stopDraw() {
+        if (!map) return;
         if (drawHandler) { drawHandler.disable(); drawHandler = null; }
         map.off(L.Draw.Event.CREATED);
         hideHint();
     }
     function clearDrawn() {
-        if (drawnLayer) { map.removeLayer(drawnLayer); drawnLayer = null; }
+        if (map && drawnLayer) { map.removeLayer(drawnLayer); drawnLayer = null; }
     }
 
     function showHint(text) {
