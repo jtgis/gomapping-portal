@@ -1,5 +1,5 @@
 /* ==========================================================================
-   app.js - start-up, sign-in state and the bottom bar
+   app.js - start-up, sign-in state and the main navigation
    ========================================================================== */
 
 (function () {
@@ -9,8 +9,17 @@
     let signedIn = false;
     let recovering = false;
 
-    function needSignIn(fn) {
-        return () => signedIn ? fn() : Views.signIn('Sign in first, or create an account.');
+    // Mark which main button's view is showing
+    function setActive(id) {
+        document.querySelectorAll('.bb-btn').forEach(b => b.classList.toggle('active', b.id === id));
+    }
+
+    function needSignIn(fn, id) {
+        return () => {
+            if (!signedIn) { setActive(null); return Views.signIn('Sign in first, or create an account.'); }
+            setActive(id);
+            return fn();
+        };
     }
 
     async function refreshProfile() {
@@ -24,6 +33,7 @@
         signedIn = !!session;
         if (!signedIn) {
             $('bb-admin').hidden = true;
+            setActive(null);
             PortalMap.showJobs([]);
             Views.signIn();
             return;
@@ -35,8 +45,10 @@
         const m = location.hash.match(/^#job=([0-9a-f-]{36})(&paid=1)?$/i);
         if (m) {
             history.replaceState(null, '', location.pathname);
+            setActive((p && p.is_admin) ? 'bb-admin' : 'bb-jobs');
             return (p && p.is_admin) ? Admin.job(m[1]) : Views.job(m[1], { paid: !!m[2] });
         }
+        setActive('bb-jobs');
         Views.jobs();
     }
 
@@ -50,11 +62,11 @@
         PortalMap.init();
         Views.initPanel();
 
-        $('bb-jobs').onclick = needSignIn(Views.jobs);
-        $('bb-fly').onclick = needSignIn(Views.newFlight);
-        $('bb-process').onclick = needSignIn(Views.newProcess);
-        $('bb-account').onclick = needSignIn(Views.account);
-        $('bb-admin').onclick = needSignIn(Admin.list);
+        $('bb-jobs').onclick = needSignIn(Views.jobs, 'bb-jobs');
+        $('bb-fly').onclick = needSignIn(Views.newFlight, 'bb-fly');
+        $('bb-process').onclick = needSignIn(Views.newProcess, 'bb-process');
+        $('bb-account').onclick = needSignIn(Views.account, 'bb-account');
+        $('bb-admin').onclick = needSignIn(Admin.list, 'bb-admin');
 
         let first = true;
         Api.auth.onChange((event, session) => {

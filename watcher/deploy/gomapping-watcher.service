@@ -1,0 +1,18 @@
+[Unit]
+Description=gomapping drone portal watcher (portal -> NodeODM -> NAS -> portal)
+After=network-online.target docker.service remote-fs.target
+Wants=network-online.target
+RequiresMountsFor=/mnt/nas/drone
+
+[Service]
+Type=simple
+User=gomapping
+Group=gomapping
+WorkingDirectory=/opt/gomapping-portal/watcher
+EnvironmentFile=-/etc/gomapping/env
+ExecStart=/opt/gomapping-portal/watcher/.venv/bin/python -m gomapping_watcher --config /etc/gomapping/config.yaml run
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

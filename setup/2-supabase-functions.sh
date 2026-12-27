@@ -33,8 +33,8 @@ args=("PORTAL_URL=$portal" "ALLOWED_ORIGIN=$origin")
 echo "Leave any of these blank to keep the value already stored."
 read -r -p "R2 account ID: " r2acct
 [[ -n "$r2acct" ]] && args+=("R2_ACCOUNT_ID=$r2acct")
-read -r -p "R2 bucket name [nbdronemap]: " bucket
-args+=("R2_BUCKET=${bucket:-nbdronemap}")
+read -r -p "R2 bucket name [gomapping-portal]: " bucket
+args+=("R2_BUCKET=${bucket:-gomapping-portal}")
 ask_secret R2_ACCESS_KEY_ID "R2 access key ID"
 ask_secret R2_SECRET_ACCESS_KEY "R2 secret access key"
 ask_secret STRIPE_SECRET_KEY "Stripe secret key (sk_test_... first, sk_live_... later)"

@@ -1,5 +1,5 @@
 -- ==========================================================================
--- nbdronemap: Supabase schema
+-- gomapping drone portal (gomapping-portal): Supabase schema
 -- Run once in the Supabase SQL editor (Dashboard > SQL Editor > New query).
 -- Safe to re-run: it creates what's missing and replaces functions/policies.
 -- ==========================================================================

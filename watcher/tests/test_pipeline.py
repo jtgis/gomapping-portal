@@ -13,8 +13,8 @@ import zipfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from nbdrone_watcher.config import Config
-from nbdrone_watcher.pipeline import Pipeline, safe_extract
+from gomapping_watcher.config import Config
+from gomapping_watcher.pipeline import Pipeline, safe_extract
 
 
 class FakeDb:

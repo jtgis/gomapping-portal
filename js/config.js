@@ -7,7 +7,7 @@
 const PortalConfig = (function () {
     'use strict';
     return {
-        SITE_NAME: 'nbdronemap',
+        SITE_NAME: 'gomapping',
 
         // Supabase > Project Settings > API
         SUPABASE_URL: 'https://YOUR-PROJECT-REF.supabase.co',

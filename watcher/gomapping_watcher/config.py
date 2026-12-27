@@ -110,7 +110,7 @@ def load(path: str | os.PathLike | None) -> Config:
                                  "r2.secret_access_key"),
         r2_bucket=req(env("R2_BUCKET") or _get(raw, "r2.bucket"), "r2.bucket"),
         nas_root=Path(req(_get(raw, "paths.nas_root"), "paths.nas_root")),
-        work_dir=Path(_get(raw, "paths.work_dir", "/var/lib/nbdrone/work")),
+        work_dir=Path(_get(raw, "paths.work_dir", "/var/lib/gomapping/work")),
         nodeodm_host=_get(raw, "nodeodm.host", "localhost"),
         nodeodm_port=int(_get(raw, "nodeodm.port", 3000)),
         nodeodm_token=env("NODEODM_TOKEN") or _get(raw, "nodeodm.token", "") or "",

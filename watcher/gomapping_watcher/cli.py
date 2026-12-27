@@ -1,13 +1,13 @@
 """Command line for the watcher.
 
-  python -m nbdrone_watcher -c config.yaml run          # the service
-  python -m nbdrone_watcher -c config.yaml once         # one pass, then exit
-  python -m nbdrone_watcher -c config.yaml list [STATUS ...]
-  python -m nbdrone_watcher -c config.yaml approve JOB [--days 30]   # free; send bills from the portal
-  python -m nbdrone_watcher -c config.yaml reject JOB --reason "blurry photos"
-  python -m nbdrone_watcher -c config.yaml expire JOB --date 2027-02-01
-  python -m nbdrone_watcher -c config.yaml republish JOB [--days 14]
-  python -m nbdrone_watcher -c config.yaml check        # test the connections
+  python -m gomapping_watcher -c config.yaml run          # the service
+  python -m gomapping_watcher -c config.yaml once         # one pass, then exit
+  python -m gomapping_watcher -c config.yaml list [STATUS ...]
+  python -m gomapping_watcher -c config.yaml approve JOB [--days 30]   # free; send bills from the portal
+  python -m gomapping_watcher -c config.yaml reject JOB --reason "blurry photos"
+  python -m gomapping_watcher -c config.yaml expire JOB --date 2027-02-01
+  python -m gomapping_watcher -c config.yaml republish JOB [--days 14]
+  python -m gomapping_watcher -c config.yaml check        # test the connections
 
 JOB can be the full id or its first 8 characters.
 """
@@ -39,8 +39,8 @@ def _find(db: Db, ref: str) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="nbdrone_watcher")
-    ap.add_argument("-c", "--config", default="/etc/nbdrone/config.yaml")
+    ap = argparse.ArgumentParser(prog="gomapping_watcher")
+    ap.add_argument("-c", "--config", default="/etc/gomapping/config.yaml")
     ap.add_argument("-v", "--verbose", action="store_true")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("run")
@@ -143,7 +143,7 @@ def _check(cfg, db: Db, r2) -> int:
 
 def _nas_ok(path) -> str:
     path.mkdir(parents=True, exist_ok=True)
-    probe = path / ".nbdrone-write-test"
+    probe = path / ".gomapping-write-test"
     probe.write_text("ok")
     probe.unlink()
     return f"ok, writable ({path})"

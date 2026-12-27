@@ -1,4 +1,4 @@
-# Copy to /etc/nbdrone/config.yaml and fill in. Keep this file readable by the
+# Copy to /etc/gomapping/config.yaml and fill in. Keep this file readable by the
 # watcher user only (chmod 600): it holds keys that can read and change every job.
 # Any secret below can instead come from the environment file (see deploy/).
 
@@ -10,11 +10,11 @@ r2:
   account_id: ""              # Cloudflare dashboard > R2 > Account ID
   access_key_id: ""           # R2 API token (Object Read & Write, this bucket only)
   secret_access_key: ""
-  bucket: nbdronemap
+  bucket: gomapping-portal
 
 paths:
   nas_root: /mnt/nas/drone    # NAS share mounted on this VM; every job gets a folder here
-  work_dir: /var/lib/nbdrone/work   # local scratch, emptied after each job
+  work_dir: /var/lib/gomapping/work   # local scratch, emptied after each job
 
 nodeodm:
   host: localhost

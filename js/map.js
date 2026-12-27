@@ -32,6 +32,19 @@ const PortalMap = (function () {
         });
         base[currentBase].addTo(map);
 
+        // Scale bar and pointer position, bottom left
+        L.control.scale({ position: 'bottomleft', metric: true, imperial: false, maxWidth: 120 }).addTo(map);
+        const Readout = L.Control.extend({
+            options: { position: 'bottomleft' },
+            onAdd() {
+                const el = L.DomUtil.create('div', 'map-readout');
+                el.textContent = fmtLatLng(map.getCenter());
+                map.on('mousemove', (e) => { el.textContent = fmtLatLng(e.latlng); });
+                return el;
+            }
+        });
+        new Readout().addTo(map);
+
         map.createPane('previewPane').style.zIndex = 390;
         jobLayer = L.featureGroup().addTo(map);
         focusLayer = L.featureGroup().addTo(map);
@@ -47,6 +60,12 @@ const PortalMap = (function () {
         return map;
     }
 
+    function fmtLatLng(ll) {
+        const lat = ll.lat, lng = L.Util.wrapNum(ll.lng, [-180, 180], true);
+        return Math.abs(lat).toFixed(5) + '\u00b0 ' + (lat >= 0 ? 'N' : 'S') + '   ' +
+               Math.abs(lng).toFixed(5) + '\u00b0 ' + (lng >= 0 ? 'E' : 'W');
+    }
+
     function toggleBase() {
         map.removeLayer(base[currentBase]);
         currentBase = currentBase === 'imagery' ? 'street' : 'imagery';
@@ -54,8 +73,9 @@ const PortalMap = (function () {
         base[currentBase].bringToBack();
     }
 
-    const STYLE = { color: '#fbbf24', weight: 2, fillOpacity: 0.12 };
-    const FOCUS = { color: '#2563eb', weight: 3, fillOpacity: 0.08 };
+    // Job areas: thin white outline; the job in view and the area being drawn: survey amber
+    const STYLE = { color: '#ffffff', weight: 1.5, dashArray: '5 4', fillColor: '#0d6b73', fillOpacity: 0.12 };
+    const FOCUS = { color: '#e8a317', weight: 2.5, fillColor: '#e8a317', fillOpacity: 0.10 };
 
     function showJobs(jobs, onClick) {
         jobLayer.clearLayers();

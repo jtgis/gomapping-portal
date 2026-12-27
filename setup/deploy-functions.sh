@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs inside the processing VM, as root, when the installer is asked to deploy the
-# Supabase server functions. Reads /etc/nbdrone/functions.env (written by
+# Supabase server functions. Reads /etc/gomapping/functions.env (written by
 # setup/install-proxmox.sh, root only) and deletes it when done, so the access token
 # and Stripe keys don't stay on the VM.
 #
@@ -9,8 +9,8 @@
 set -euo pipefail
 [[ $EUID -eq 0 ]] || { echo "Run as root (sudo)." >&2; exit 1; }
 src="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-envf=/etc/nbdrone/functions.env
-work="$(mktemp -d /root/nbdrone-fn.XXXX)"
+envf=/etc/gomapping/functions.env
+work="$(mktemp -d /root/gomapping-fn.XXXX)"
 cleanup() { rm -f "$envf"; rm -rf "$work"; }
 trap cleanup EXIT
 [[ -f "$envf" ]] || { echo "$envf is missing. Run the installer on the Proxmox host." >&2; exit 1; }

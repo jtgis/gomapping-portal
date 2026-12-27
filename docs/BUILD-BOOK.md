@@ -1,5 +1,5 @@
 ---
-title: "nbdronemap build book"
+title: "gomapping drone portal: build book"
 subtitle: "drone.gomapping.ca · from nothing to a working portal"
 date: "December 27, 2026"
 ---
@@ -32,7 +32,7 @@ The portal uses Stripe Checkout pages, not Stripe Invoicing, so there's no extra
 
 ## Key sheet
 
-You'll collect these as you go. Keep them in your password manager. Only the first two ever go in the website code; the rest are secrets. The installer asks for the ones marked "installer" and keeps them in `/root/nbdrone-install.conf` on the Proxmox host (root only), unless you tell it not to.
+You'll collect these as you go. Keep them in your password manager. Only the first two ever go in the website code; the rest are secrets. The installer asks for the ones marked "installer" and keeps them in `/root/gomapping-install.conf` on the Proxmox host (root only), unless you tell it not to.
 
 | # | Value | Looks like | Goes into |
 |---|-------|-----------|-----------|
@@ -44,7 +44,7 @@ You'll collect these as you go. Keep them in your password manager. Only the fir
 | K6 | R2 account ID | 32 letters and numbers | Installer |
 | K7 | R2 access key ID | | Installer |
 | K8 | R2 secret access key | | Installer |
-| K9 | R2 bucket name | `nbdronemap` | Installer |
+| K9 | R2 bucket name | `gomapping-portal` | Installer |
 | K10 | SMTP host, port, user, password, from address | from your email sender | Supabase Auth (step 3), optionally the installer |
 | K11 | Stripe secret key, test | `sk_test_...` | Installer (step 7) |
 | K12 | Stripe webhook signing secret, test | `whsec_...` | Installer `--functions-only` (step 10) |
@@ -60,7 +60,7 @@ You'll collect these as you go. Keep them in your password manager. Only the fir
 
 On your own computer:
 
-- A copy of this `nbdronemap` folder (or `nbdronemap.zip`).
+- A copy of this `gomapping-portal` folder (or `gomapping-portal.zip`).
 - Git and a GitHub account (you have `jtgis`), to publish the website.
 - Python 3, for `setup/1-portal-config.sh` (or edit `js/config.js` by hand).
 - The Supabase CLI is no longer needed if you let the installer deploy the functions.
@@ -100,10 +100,10 @@ You now have: sign-up and password reset emails that reach customers.
 Where: dash.cloudflare.com
 
 1. Open **R2** and subscribe. This asks for a card even though the first 10 GB a month are free.
-2. **Create bucket**: name it `nbdronemap` (K9). Leave public access off.
+2. **Create bucket**: name it `gomapping-portal` (K9). Leave public access off.
 3. Bucket **Settings > CORS policy > Edit**: paste the contents of `setup/r2-cors.json`. Change the origin if your portal isn't at `https://drone.gomapping.ca`.
 4. Bucket **Settings > Object lifecycle rules > Add rule**: prefix `raw/`, delete objects 30 days after upload. This cleans up uploads that were started and never submitted. (The watcher already deletes photos as soon as they're safe on the NAS.)
-5. Back on the R2 overview: **Manage API tokens > Create API token**. Permission: Object Read & Write. Limit it to the `nbdronemap` bucket. Copy the access key ID (K7) and secret access key (K8). The account ID (K6) is on the R2 overview page.
+5. Back on the R2 overview: **Manage API tokens > Create API token**. Permission: Object Read & Write. Limit it to the `gomapping-portal` bucket. Copy the access key ID (K7) and secret access key (K8). The account ID (K6) is on the R2 overview page.
 
 You now have: private storage that photos pass through on the way in and results pass through on the way out.
 
@@ -135,7 +135,7 @@ Each job gets a folder like `/mnt/nas/drone/2026/2026-12-18_3f2a9c01_back-field/
 
 Where: the Proxmox host, as root
 
-1. Copy the folder to the host, for example `scp nbdronemap.zip root@YOUR-PROXMOX:/root/`, then on the host `cd /root && unzip nbdronemap.zip && cd nbdronemap` (`apt install -y unzip` if it's missing).
+1. Copy the folder to the host, for example `scp gomapping-portal.zip root@YOUR-PROXMOX:/root/`, then on the host `cd /root && unzip gomapping-portal.zip && cd gomapping-portal` (`apt install -y unzip` if it's missing).
 2. If you want the installer to deploy the Supabase functions, make an access token (K16): supabase.com, your account menu > **Access Tokens** > **Generate new token**. It can change everything in your Supabase account, so delete it once the functions are deployed.
 3. Walk through the questions without changing anything:
    ```
@@ -149,11 +149,11 @@ Where: the Proxmox host, as root
 It checks it's on a Proxmox host as root, asks its questions (the Quick start lists them all, with defaults), checks the NAS answers and that Supabase accepts K3, shows its plan, and asks "Go ahead?". Then it:
 
 - downloads the Ubuntu Server 24.04 cloud image and checks its checksum,
-- makes the VM with cloud-init: your address, a user `nbadmin`, and an SSH key that only the Proxmox host has (`/root/.nbdrone/id_ed25519`),
-- copies the code in and installs Docker, NodeODM (OpenDroneMap's processing server, reachable only from the VM itself), GDAL, the QEMU guest agent and the watcher in `/opt/nbdronemap/watcher`, with a `nbdrone` user and a `nbdrone` shortcut command,
-- writes `/etc/nbdrone/config.yaml` from your answers (readable by root and the watcher only, because the service key can read and change every job),
-- mounts the NAS at `/mnt/nas/drone`, adds it to `/etc/fstab` so it comes back after a reboot, and checks the watcher user can write there. For SMB the password goes in `/etc/nbdrone/nas-credentials`, readable by root only,
-- runs `nbdrone check` (Supabase, R2, NAS, work folder, NodeODM), and starts the watcher and turns it on at boot only if everything says ok,
+- makes the VM with cloud-init: your address, a user `gmadmin`, and an SSH key that only the Proxmox host has (`/root/.gomapping/id_ed25519`),
+- copies the code in and installs Docker, NodeODM (OpenDroneMap's processing server, reachable only from the VM itself), GDAL, the QEMU guest agent and the watcher in `/opt/gomapping-portal/watcher`, with a `gomapping` user and a `gomapping` shortcut command,
+- writes `/etc/gomapping/config.yaml` from your answers (readable by root and the watcher only, because the service key can read and change every job),
+- mounts the NAS at `/mnt/nas/drone`, adds it to `/etc/fstab` so it comes back after a reboot, and checks the watcher user can write there. For SMB the password goes in `/etc/gomapping/nas-credentials`, readable by root only,
+- runs `gomapping check` (Supabase, R2, NAS, work folder, NodeODM), and starts the watcher and turns it on at boot only if everything says ok,
 - if you said yes, stores the functions' secrets in Supabase (K6 to K9, K11, the portal address) and deploys `r2-sign`, `payments` and `stripe-webhook`.
 
 Why a VM and not an LXC container: Docker and NFS or SMB mounts work in a VM with no special container settings, and a big processing job can't starve the Proxmox host of memory.
@@ -186,7 +186,7 @@ It asks for K1 and K2 and writes them into `js/config.js`. It refuses a secret k
 
 Where: GitHub and your DNS
 
-1. Make a new repository on GitHub, for example `jtgis/nbdronemap`, and push this folder to it. On a free GitHub plan, Pages only publishes public repos. That's fine: no secret is in the code (the anon key is meant to be public, and row-level security protects the data). Double check `js/config.js` has only K1 and K2.
+1. Make a new repository on GitHub, for example `jtgis/gomapping-portal`, and push this folder to it. On a free GitHub plan, Pages only publishes public repos. That's fine: no secret is in the code (the anon key is meant to be public, and row-level security protects the data). Double check `js/config.js` has only K1 and K2.
 2. Repo **Settings > Pages**: Source **Deploy from a branch**, branch `main`, folder `/ (root)`. Custom domain: `drone.gomapping.ca`. Save.
 3. At your DNS provider for gomapping.ca, add a **CNAME** record: name `drone`, target `jtgis.github.io`.
 4. Back in **Settings > Pages**, once the DNS check passes, tick **Enforce HTTPS**. It can take up to an hour.
@@ -212,7 +212,7 @@ Where: the portal, then Supabase
    ```sql
    update public.profiles set is_admin = true where email = 'you@example.com';
    ```
-3. Reload the portal. An **Admin** button appears in the bottom bar.
+3. Reload the portal. An **Admin** button appears in the menu along the top (at the bottom on a phone).
 4. **Admin > Settings and price list**:
    - **Results online (days)**: the default for how long results stay up after they're delivered. You can change it per job.
    - **Max upload per job (GB)**.
@@ -224,7 +224,7 @@ Where: the portal, then Supabase
 ## 12. Notifications on your phone
 
 1. Install the **ntfy** app (Android or iPhone).
-2. Subscribe to the topic the installer made (K14, shown in its summary and kept in `/root/nbdrone-install.conf`), server `ntfy.sh`. Anyone who knows the name can read the messages, so keep it to yourself.
+2. Subscribe to the topic the installer made (K14, shown in its summary and kept in `/root/gomapping-install.conf`), server `ntfy.sh`. Anyone who knows the name can read the messages, so keep it to yourself.
 3. To use a different topic, run `bash setup/install-proxmox.sh --reconfigure` and type it in.
 
 You'll get a ping for new flight requests, quote answers, results ready for your check, failures, and payments.
@@ -268,22 +268,22 @@ If a payment doesn't move the job on, check Stripe's webhook page for the delive
 
 **Adding files after delivery**: add them under **Custom results**, then **Put back up**.
 
-**From the VM's command line** (log in with `ssh -i /root/.nbdrone/id_ed25519 nbadmin@<K17>` from the Proxmox host, then put `sudo` before each):
+**From the VM's command line** (log in with `ssh -i /root/.gomapping/id_ed25519 gmadmin@<K17>` from the Proxmox host, then put `sudo` before each):
 
 ```
-nbdrone list                       # jobs the watcher can see
-nbdrone approve 3f2a --days 30     # approve with no charge (send bills from the portal)
-nbdrone reject 3f2a --reason "Too blurry, please refly"
-nbdrone expire 3f2a --date 2027-02-01
-nbdrone republish 3f2a --days 14
-nbdrone check                      # test every connection
-nbdrone once                       # one pass, then exit
+gomapping list                       # jobs the watcher can see
+gomapping approve 3f2a --days 30     # approve with no charge (send bills from the portal)
+gomapping reject 3f2a --reason "Too blurry, please refly"
+gomapping expire 3f2a --date 2027-02-01
+gomapping republish 3f2a --days 14
+gomapping check                      # test every connection
+gomapping once                       # one pass, then exit
 ```
 
 ## Updating
 
 - **Database**: paste the new `supabase/schema.sql` into the SQL Editor and run it. It upgrades in place.
-- **Server functions and watcher**: copy the new `nbdronemap` folder to the Proxmox host and run `bash setup/install-proxmox.sh` (add `--functions-only` to redeploy only the functions). It keeps your answers, copies the new code into the VM and restarts the watcher.
+- **Server functions and watcher**: copy the new `gomapping-portal` folder to the Proxmox host and run `bash setup/install-proxmox.sh` (add `--functions-only` to redeploy only the functions). It keeps your answers, copies the new code into the VM and restarts the watcher.
 - **Website**: push to GitHub; Pages republishes in a minute or two.
 - **A new NAS, key or address**: `bash setup/install-proxmox.sh --reconfigure`.
 
@@ -293,7 +293,7 @@ nbdrone once                       # one pass, then exit
 |--------------|---------|
 | Customers don't get sign-up emails | Step 3; Supabase **Authentication > Logs** |
 | Uploads fail at once | R2 CORS (step 4, origin must match the portal exactly); `r2-sign` logs in Supabase |
-| Jobs sit at "In the queue" | On the VM: `sudo journalctl -u nbdrone-watcher -f`; `sudo nbdrone check` |
+| Jobs sit at "In the queue" | On the VM: `sudo journalctl -u gomapping-watcher -f`; `sudo gomapping check` |
 | The installer says a check FAILED | The Quick start's "If something goes wrong" table; fix it and run the installer again |
 | The installer can't reach the VM | The VM's console in Proxmox; check the address, gateway and bridge with `--reconfigure` |
 | A job shows Failed | Admin view shows the reason; **Retry processing** uses the NAS copy of the photos |

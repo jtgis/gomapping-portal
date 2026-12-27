@@ -1,5 +1,5 @@
 # Installer answers (hold your passwords and keys). Keep them on the Proxmox host only.
-nbdrone-install.conf
+gomapping-install.conf
 *.conf
 
 # Filled-in copies of the setup values sheet. Keep the filled sheet outside this repo.

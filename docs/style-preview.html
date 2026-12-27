@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>gomapping · portal style preview</title>
+    <meta name="theme-color" content="#0c1b2a">
+    <meta name="description" content="gomapping drone mapping. Request a drone mapping flight or send your own drone imagery for processing, then view and download the results.">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" crossorigin="" />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/portal.css" />
+</head>
+<body>
+<!--
+  Style preview: the portal's real layout and styles, filled with made-up sample
+  content so the look can be checked without accounts. Open it as
+  /docs/style-preview.html, add ?view=signin, ?view=jobs or ?view=job (the default).
+  Nothing here talks to Supabase. Not linked from the portal.
+-->
+    <!-- Header: brand and main navigation (the navigation moves to a tab bar on phones) -->
+    <header class="app-header">
+        <a class="brand" href="../" aria-label="gomapping drone mapping portal, home">
+            <svg class="brand-mark" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+                <rect x="0.75" y="0.75" width="24.5" height="24.5" rx="2" fill="#0c1b2a" stroke="#ffffff" stroke-width="1.5"/>
+                <rect x="3" y="3" width="10" height="10" fill="#e8a317"/>
+                <rect x="13" y="13" width="10" height="10" fill="#e8a317"/>
+                <rect x="3" y="13" width="10" height="10" fill="#ffffff"/>
+                <rect x="13" y="3" width="10" height="10" fill="#ffffff"/>
+            </svg>
+            <span class="brand-name">gomapping</span>
+            <span class="brand-sub">Drone mapping</span>
+        </a>
+        <nav class="app-nav" aria-label="Main">
+            <div class="bb-buttons">
+                <button id="bb-jobs" class="bb-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+                    My jobs
+                </button>
+                <button id="bb-fly" class="bb-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+                    Request a flight
+                </button>
+                <button id="bb-process" class="bb-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Process imagery
+                </button>
+                <button id="bb-admin" class="bb-btn" hidden>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>
+                    Admin
+                </button>
+                <button id="bb-account" class="bb-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                    Account
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Map -->
+    <div id="map"></div>
+
+    <!-- Map tools -->
+    <div class="left-controls">
+        <button id="btn-zoom-in" class="ctrl-btn" title="Zoom in" aria-label="Zoom in">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button id="btn-zoom-out" class="ctrl-btn" title="Zoom out" aria-label="Zoom out">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button id="btn-reset" class="ctrl-btn" title="Reset view" aria-label="Reset view">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9"/><polyline points="3 3 3 9 9 9"/></svg>
+        </button>
+        <button id="btn-basemap" class="ctrl-btn" title="Switch basemap" aria-label="Switch basemap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </button>
+        <button id="btn-locate" class="ctrl-btn" title="My location" aria-label="My location">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4m10-10h-4M2 12h4"/></svg>
+        </button>
+    </div>
+
+    <!-- Main panel (right side): sign-in, jobs, requests, admin -->
+    <aside id="panel" class="report-panel portal-panel" aria-live="polite">
+        <div class="report-header">
+            <div>
+                <h2 id="panel-title">Welcome</h2>
+                <div id="panel-subtitle" class="report-subtitle"></div>
+            </div>
+            <button id="panel-back" class="sp-close" aria-label="Back" hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+        </div>
+        <div id="panel-body" class="report-body"></div>
+    </aside>
+
+
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+    (function () {
+        'use strict';
+        const $ = (id) => document.getElementById(id);
+        const map = L.map('map', { center: [45.9636, -66.6431], zoom: 15, zoomControl: false });
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 21, maxNativeZoom: 19, attribution: 'Imagery &copy; Esri' }).addTo(map);
+        L.control.scale({ position: 'bottomleft', metric: true, imperial: false, maxWidth: 120 }).addTo(map);
+        const R = L.Control.extend({ options: { position: 'bottomleft' }, onAdd() {
+            const el = L.DomUtil.create('div', 'map-readout'); el.textContent = '45.96360\u00b0 N   66.64310\u00b0 W'; return el; } });
+        new R().addTo(map);
+        const other = [[45.9668, -66.6520], [45.9690, -66.6462], [45.9662, -66.6441], [45.9641, -66.6497]];
+        L.polygon(other, { color: '#ffffff', weight: 1.5, dashArray: '5 4', fillColor: '#0d6b73', fillOpacity: 0.12 }).addTo(map);
+        const focus = [[45.9618, -66.6452], [45.9644, -66.6391], [45.9620, -66.6358], [45.9596, -66.6411]];
+        L.polygon(focus, { color: '#e8a317', weight: 2.5, fillColor: '#e8a317', fillOpacity: 0.10 }).addTo(map);
+
+        const view = new URLSearchParams(location.search).get('view') || 'job';
+        const set = (t, s, html, back, nav) => {
+            $('panel-title').textContent = t; $('panel-subtitle').textContent = s || '';
+            $('panel-body').innerHTML = html; $('panel-back').hidden = !back;
+            document.querySelectorAll('.bb-btn').forEach(b => b.classList.toggle('active', b.id === nav));
+        };
+        if (view === 'signin') {
+            set('Welcome', 'Sign in to request a flight or send imagery for processing', `
+            <form class="form" onsubmit="return false">
+                <label>Email <input type="email" value="you@example.com"></label>
+                <label>Password <input type="password" value="password"></label>
+                <button class="btn wide" type="submit">Sign in</button>
+                <div class="msg info">Sign in first, or create an account.</div>
+                <div class="btn-row"><button type="button" class="link-btn">Create an account</button>
+                <span class="hint">·</span><button type="button" class="link-btn">Forgot your password?</button></div>
+            </form>`, false, null);
+        } else if (view === 'jobs') {
+            const card = (t, b, c, m) => `<button class="job-card"><div class="top"><span class="title">${t}</span><span class="badge ${c}">${b}</span></div><div class="meta">${m}</div></button>`;
+            set('My jobs', '5 jobs', `
+            <div class="btn-row" style="padding-top:10px"><button class="btn">Request a flight</button><button class="btn secondary">Process my imagery</button></div>
+            <div class="filter-row"><button class="chip active">All 5</button><button class="chip">In progress 3</button><button class="chip">Done 2</button></div>
+            <div class="job-list">
+              ${card('Riverside lot survey', 'Quote ready', 'you', 'Flight request · Dec 12, 2026 · 6.8 ha')}
+              ${card('North field orthophoto', 'Processing', 'work', 'Processing · Dec 18, 2026 · 41.2 ha')}
+              ${card('Gravel pit volumes', 'Waiting for quote', 'wait', 'Flight request · Dec 20, 2026 · 12.0 ha')}
+              ${card('Barn roof inspection', 'Ready to download', 'done', 'Processing · Nov 30, 2026')}
+              ${card('Woodlot 2025', 'Expired', 'off', 'Processing · Jan 14, 2026')}
+            </div>`, false, 'bb-jobs');
+        } else {
+            set('Riverside lot survey', 'Flight request', `
+            <div class="report-section"><table class="report-table kv">
+              <tr><th>Status</th><td><span class="badge you">Quote ready</span></td></tr>
+              <tr><th>Type</th><td>Flight request</td></tr>
+              <tr><th>Area</th><td>6.8 ha</td></tr>
+              <tr><th>Wanted by</th><td>Jan 15, 2027</td></tr>
+              <tr><th>Products</th><td>Orthophoto (map image), Surface model (DSM), Contours</td></tr>
+              <tr><th>Created</th><td>Dec 12, 2026</td></tr>
+            </table></div>
+            <div class="report-section"><h4>Quote</h4><div class="big-val">$1,100.00</div>
+              <p>One flight at 90 m with ground control. Results within five business days of the flight.</p>
+              <div class="btn-row"><button class="btn">Accept quote</button><button class="btn secondary">Decline</button></div></div>
+            <div class="report-section"><h4>Bill</h4><table class="report-table bill"><tbody>
+              <tr><td>Flight and processing</td><td class="num">$950.00</td></tr>
+              <tr><td>Ground control (6 targets)<div class="hint">6 x $25.00</div></td><td class="num">$150.00</td></tr>
+              <tr class="sub"><td>Subtotal</td><td class="num">$1,100.00</td></tr>
+              <tr><td>HST (15%)</td><td class="num">$165.00</td></tr>
+              <tr class="total"><td>Total</td><td class="num">$1,265.00</td></tr></tbody></table>
+              <div class="msg ok">Paid Dec 20, 2026 (card). Thank you.</div></div>
+            <div class="report-section"><h4>Upload photos</h4><div class="file-drop">Drop photos here, or click to choose</div>
+              <div class="file-summary">412 files · 3.8 GB</div><div class="progress"><div style="width:64%"></div></div></div>
+            <div class="report-section"><h4>Results</h4><div class="download-list">
+              <a href="#">Orthophoto (GeoTIFF)<span class="size">1.2 GB</span></a>
+              <a href="#">Surface model (DSM)<span class="size">480 MB</span></a>
+              <a href="#">Contours (0.5 m, DXF)<span class="size">22 MB</span></a></div></div>
+            <div class="report-section"><h4>History</h4><ul class="events">
+              <li><time>Dec 12, 2:14 PM</time>Flight requested</li>
+              <li><time>Dec 13, 9:02 AM</time>Quote sent</li></ul></div>
+            <div class="btn-row" style="margin-top:12px"><button class="btn secondary">Cancel this job</button><button class="btn danger">Delete</button></div>`, true, 'bb-jobs');
+        }
+    })();
+    </script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# nbdronemap one-run installer for Proxmox VE.
+# gomapping-portal one-run installer for Proxmox VE.
 #
-# Run it on the Proxmox host, as root, from the nbdronemap folder:
+# Run it on the Proxmox host, as root, from the gomapping-portal folder:
 #   bash setup/install-proxmox.sh              # asks what it needs, then sets everything up
 #   bash setup/install-proxmox.sh --dry-run    # asks the same questions, prints what it would do, changes nothing
 #
@@ -14,12 +14,12 @@
 #   3. Optional: stores the server-function secrets in Supabase and deploys the
 #      three functions (r2-sign, payments, stripe-webhook) from the VM.
 #
-# Answers are kept in /root/nbdrone-install.conf (root only) so a second run asks
+# Answers are kept in /root/gomapping-install.conf (root only) so a second run asks
 # nothing that's already answered. Run it again any time: it reuses the VM it made,
 # rewrites the config and restarts the watcher.
 #
 # Options:
-#   --config FILE      use this answers file instead of /root/nbdrone-install.conf
+#   --config FILE      use this answers file instead of /root/gomapping-install.conf
 #   --dry-run          walk the questions and print every command, change nothing
 #   --reconfigure      ask every question again (current answers are the defaults)
 #   --functions-only   only (re)deploy the Supabase functions, e.g. to add the
@@ -32,13 +32,13 @@ umask 077
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-CONF="/root/nbdrone-install.conf"
-STATE_DIR="/root/.nbdrone"
-CACHE_DIR="/var/lib/vz/nbdronemap-cache"
+CONF="/root/gomapping-install.conf"
+STATE_DIR="/root/.gomapping"
+CACHE_DIR="/var/lib/vz/gomapping-portal-cache"
 IMG_BASE="https://cloud-images.ubuntu.com/noble/current"
 IMG_NAME="noble-server-cloudimg-amd64.img"
-VM_USER="nbadmin"
-MARKER="nbdronemap-installer"
+VM_USER="gmadmin"
+MARKER="gomapping-portal-installer"
 DRY_RUN=0 REASK=0 FUNCTIONS_ONLY=0 ASSUME_YES=0
 
 # ---------------------------------------------------------------- output helpers
@@ -109,7 +109,7 @@ save_conf() {
   if [[ $DRY_RUN -eq 1 ]]; then dry_note "would save answers to $CONF (mode 600)"; return; fi
   tmp="$(mktemp "${CONF}.XXXX")"
   {
-    echo "# nbdronemap installer answers. Read by setup/install-proxmox.sh. Root only."
+    echo "# gomapping-portal installer answers. Read by setup/install-proxmox.sh. Root only."
     echo "# Edit a line and run the installer again, or delete a line to be asked again."
     echo "# Written $(date '+%Y-%m-%d %H:%M')"
     for k in "${KEYS[@]}"; do
@@ -236,9 +236,9 @@ vm_exists() { qm status "$1" >/dev/null 2>&1; }
 vm_is_ours() { grep -q -- "$MARKER" < <(qm config "$1" 2>/dev/null); }
 
 # ---------------------------------------------------------------- 1. checks
-head1 "nbdronemap installer for Proxmox$([[ $DRY_RUN -eq 1 ]] && echo ' (dry run: nothing will be changed)')"
+head1 "gomapping-portal installer for Proxmox$([[ $DRY_RUN -eq 1 ]] && echo ' (dry run: nothing will be changed)')"
 say "  Folder: $SRC_DIR"
-[[ -f "$SRC_DIR/watcher/requirements.txt" && -f "$SCRIPT_DIR/vm-setup.sh" ]] || die "Run this from inside the nbdronemap folder (setup/ and watcher/ must be next to each other)."
+[[ -f "$SRC_DIR/watcher/requirements.txt" && -f "$SCRIPT_DIR/vm-setup.sh" ]] || die "Run this from inside the gomapping-portal folder (setup/ and watcher/ must be next to each other)."
 
 head1 "Checking this machine"
 need_host() {   # fatal on a real run, a warning in a dry run
@@ -269,7 +269,7 @@ ask VM_MODE "Make a new VM, or use one you already have? (create/existing)" crea
 if [[ "$VM_MODE" == create ]]; then
   nextid="$( [[ $DRY_RUN -eq 0 ]] && pvesh get /cluster/nextid 2>/dev/null || echo 9100)"
   ask VMID "VM ID" "$nextid" v_vmid
-  ask VM_NAME "VM name" nbdrone-odm v_name
+  ask VM_NAME "VM name" gomapping-odm v_name
   hostcores="$(nproc 2>/dev/null || echo 8)"; defcores=$(( hostcores / 2 )); (( defcores < 4 )) && defcores=4; (( defcores > 16 )) && defcores=16
   hostmem_mb=$(( $(awk '/MemTotal/{print $2}' /proc/meminfo 2>/dev/null || echo 33554432) / 1024 ))
   defmem=16384; (( hostmem_mb >= 49152 )) && defmem=32768
@@ -316,13 +316,13 @@ if [[ $FUNCTIONS_ONLY -eq 0 ]]; then
   ask R2_ACCOUNT_ID "R2 account ID" "" v_r2acct
   ask R2_ACCESS_KEY_ID "R2 access key ID" "" v_r2key
   ask R2_SECRET_ACCESS_KEY "R2 secret access key" "" v_r2key secret
-  ask R2_BUCKET "R2 bucket name" nbdronemap v_bucket
+  ask R2_BUCKET "R2 bucket name" gomapping-portal v_bucket
 
   head1 "Notifications"
   ask PORTAL_URL "Portal address" https://drone.gomapping.ca/ v_https
   [[ "$PORTAL_URL" == */ ]] || PORTAL_URL="$PORTAL_URL/"
   ask NTFY_TOPIC "ntfy topic for phone pings (blank makes a random one)" "" v_topic
-  if [[ -z "$NTFY_TOPIC" ]]; then NTFY_TOPIC="nbdrone-$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"; ok "Made an ntfy topic: $NTFY_TOPIC"; fi
+  if [[ -z "$NTFY_TOPIC" ]]; then NTFY_TOPIC="gomapping-$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"; ok "Made an ntfy topic: $NTFY_TOPIC"; fi
   yesno EMAIL_NOTICES "Also send approval notices by email? (yes/no)" no
   if [[ "$EMAIL_NOTICES" == yes ]]; then
     ask ADMIN_EMAIL "Your email for approval notices" "" v_email
@@ -344,7 +344,7 @@ if [[ $FUNCTIONS_ONLY -eq 1 ]]; then
   ask R2_ACCOUNT_ID "R2 account ID" "" v_r2acct
   ask R2_ACCESS_KEY_ID "R2 access key ID" "" v_r2key
   ask R2_SECRET_ACCESS_KEY "R2 secret access key" "" v_r2key secret
-  ask R2_BUCKET "R2 bucket name" nbdronemap v_bucket
+  ask R2_BUCKET "R2 bucket name" gomapping-portal v_bucket
   ask PORTAL_URL "Portal address" https://drone.gomapping.ca/ v_https
 else
   say "  The VM can store the functions' secrets in Supabase and deploy r2-sign, payments"
@@ -439,7 +439,7 @@ if [[ "$VM_MODE" == create && $FUNCTIONS_ONLY -eq 1 ]]; then
   [[ $DRY_RUN -eq 0 && "$(qm status "$VMID")" != *running* ]] && run qm start "$VMID"
 elif [[ "$VM_MODE" == create ]]; then
   head1 "VM $VMID"
-  if [[ ! -f "$KEY" ]]; then run ssh-keygen -q -t ed25519 -N '' -C "nbdronemap-installer@$(hostname)" -f "$KEY"; fi
+  if [[ ! -f "$KEY" ]]; then run ssh-keygen -q -t ed25519 -N '' -C "gomapping-portal-installer@$(hostname)" -f "$KEY"; fi
   if [[ $DRY_RUN -eq 0 ]] && vm_exists "$VMID"; then
     vm_is_ours "$VMID" || die "VM $VMID already exists and wasn't made by this installer. Pick another VM ID (--reconfigure)."
     ok "VM $VMID exists and was made by this installer; reusing it (resources unchanged)"
@@ -462,8 +462,8 @@ elif [[ "$VM_MODE" == create ]]; then
       fi
     fi
     say "  Making the VM"
-    run qm create "$VMID" --name "$VM_NAME" --description "nbdronemap processing VM. Made by $MARKER on $(date +%F)." \
-      --tags nbdronemap --ostype l26 --machine q35 --cpu host --cores "$VM_CORES" --memory "$VM_MEMORY_MB" --balloon 0 \
+    run qm create "$VMID" --name "$VM_NAME" --description "gomapping-portal processing VM. Made by $MARKER on $(date +%F)." \
+      --tags gomapping-portal --ostype l26 --machine q35 --cpu host --cores "$VM_CORES" --memory "$VM_MEMORY_MB" --balloon 0 \
       --scsihw virtio-scsi-single --net0 "virtio,bridge=$VM_BRIDGE" --serial0 socket --vga serial0 \
       --agent enabled=1 --onboot 1
     run qm set "$VMID" --scsi0 "$VM_STORAGE:0,import-from=$CACHE_DIR/$IMG_NAME,discard=on,ssd=1,iothread=1"
@@ -494,11 +494,11 @@ fi
 
 # ---------------------------------------------------------------- 6. copy the code, write settings
 head1 "Copying the watcher code to the VM"
-if [[ $DRY_RUN -eq 1 ]]; then dry_note "tar watcher/ setup/ supabase/ | ssh $VM_TARGET 'sudo tar -x -C /opt/nbdronemap/src'"
+if [[ $DRY_RUN -eq 1 ]]; then dry_note "tar watcher/ setup/ supabase/ | ssh $VM_TARGET 'sudo tar -x -C /opt/gomapping-portal/src'"
 else
   tar -C "$SRC_DIR" --exclude .venv --exclude __pycache__ --exclude '*.pyc' -czf - watcher setup supabase \
-    | vm 'sudo -n sh -c "rm -rf /opt/nbdronemap/src.new && mkdir -p /opt/nbdronemap/src.new && tar -xzf - -C /opt/nbdronemap/src.new && rm -rf /opt/nbdronemap/src && mv /opt/nbdronemap/src.new /opt/nbdronemap/src"'
-  ok "copied to /opt/nbdronemap/src"
+    | vm 'sudo -n sh -c "rm -rf /opt/gomapping-portal/src.new && mkdir -p /opt/gomapping-portal/src.new && tar -xzf - -C /opt/gomapping-portal/src.new && rm -rf /opt/gomapping-portal/src && mv /opt/gomapping-portal/src.new /opt/gomapping-portal/src"'
+  ok "copied to /opt/gomapping-portal/src"
 fi
 
 yq() { local s="$1"; s="${s//\\/\\\\}"; s="${s//\"/\\\"}"; printf '"%s"' "$s"; }   # YAML double-quoted string
@@ -522,7 +522,7 @@ r2:
 
 paths:
   nas_root: /mnt/nas/drone
-  work_dir: /var/lib/nbdrone/work
+  work_dir: /var/lib/gomapping/work
 
 nodeodm:
   host: localhost
@@ -562,13 +562,13 @@ EOF
 
 if [[ $FUNCTIONS_ONLY -eq 0 ]]; then
   head1 "Writing the watcher's settings on the VM"
-  vm 'sudo -n sh -c "mkdir -p /etc/nbdrone && chmod 750 /etc/nbdrone && if [ -f /etc/nbdrone/config.yaml ]; then cp -p /etc/nbdrone/config.yaml /etc/nbdrone/config.yaml.bak && chmod 600 /etc/nbdrone/config.yaml.bak; fi"'
-  render_watcher_config | vm_put /etc/nbdrone/config.yaml 600
-  printf 'NAS_KIND=%s\nNAS_HOST=%s\nNAS_PATH=%s\nNAS_SMB_VERS=%s\n' "$NAS_KIND" "$NAS_HOST" "$NAS_PATH" "${NAS_SMB_VERS:-default}" | vm_put /etc/nbdrone/install.env 600
+  vm 'sudo -n sh -c "mkdir -p /etc/gomapping && chmod 750 /etc/gomapping && if [ -f /etc/gomapping/config.yaml ]; then cp -p /etc/gomapping/config.yaml /etc/gomapping/config.yaml.bak && chmod 600 /etc/gomapping/config.yaml.bak; fi"'
+  render_watcher_config | vm_put /etc/gomapping/config.yaml 600
+  printf 'NAS_KIND=%s\nNAS_HOST=%s\nNAS_PATH=%s\nNAS_SMB_VERS=%s\n' "$NAS_KIND" "$NAS_HOST" "$NAS_PATH" "${NAS_SMB_VERS:-default}" | vm_put /etc/gomapping/install.env 600
   if [[ "$NAS_KIND" == smb ]]; then
-    printf 'username=%s\npassword=%s\n' "$NAS_USER" "$NAS_PASSWORD" | vm_put /etc/nbdrone/nas-credentials 600
+    printf 'username=%s\npassword=%s\n' "$NAS_USER" "$NAS_PASSWORD" | vm_put /etc/gomapping/nas-credentials 600
   else
-    vm 'sudo -n rm -f /etc/nbdrone/nas-credentials'
+    vm 'sudo -n rm -f /etc/gomapping/nas-credentials'
   fi
   ok "settings written (keys are never shown on screen)"
   if [[ $DRY_RUN -eq 1 ]]; then
@@ -579,7 +579,7 @@ if [[ $FUNCTIONS_ONLY -eq 0 ]]; then
   head1 "Setting up the VM (packages, NodeODM, watcher, NAS)"
   say "  This takes a few minutes the first time; the output below comes from the VM."
   set +e
-  vm 'sudo -n bash /opt/nbdronemap/src/setup/vm-setup.sh'
+  vm 'sudo -n bash /opt/gomapping-portal/src/setup/vm-setup.sh'
   rc=$?
   set -e
   case $rc in
@@ -603,10 +603,10 @@ if [[ "$DEPLOY_FUNCTIONS" == yes ]]; then
     printf 'R2_ACCOUNT_ID=%s\nR2_ACCESS_KEY_ID=%s\nR2_SECRET_ACCESS_KEY=%s\nR2_BUCKET=%s\n' "$R2_ACCOUNT_ID" "$R2_ACCESS_KEY_ID" "$R2_SECRET_ACCESS_KEY" "$R2_BUCKET"
     printf 'STRIPE_SECRET_KEY=%s\n' "$STRIPE_SECRET_KEY"
     if [[ -n "${STRIPE_WEBHOOK_SECRET-}" ]]; then printf 'STRIPE_WEBHOOK_SECRET=%s\n' "$STRIPE_WEBHOOK_SECRET"; fi
-  } | vm_put /etc/nbdrone/functions.env 600
+  } | vm_put /etc/gomapping/functions.env 600
   unset SUPABASE_ACCESS_TOKEN
   set +e
-  vm 'sudo -n bash /opt/nbdronemap/src/setup/deploy-functions.sh'
+  vm 'sudo -n bash /opt/gomapping-portal/src/setup/deploy-functions.sh'
   rc=$?
   set -e
   if [[ $DRY_RUN -eq 1 ]]; then FN_STATE="not deployed (dry run)"
@@ -632,8 +632,8 @@ say
 say "  Next:"
 [[ "$DEPLOY_FUNCTIONS" == yes && -z "${STRIPE_WEBHOOK_SECRET-}" ]] && \
   say "   - Add the webhook URL in Stripe (build book step 9), then: bash setup/install-proxmox.sh --functions-only"
-say "   - Watch it work:   $SSH_HINT sudo journalctl -u nbdrone-watcher -f"
-say "   - Test every link: $SSH_HINT sudo nbdrone check"
+say "   - Watch it work:   $SSH_HINT sudo journalctl -u gomapping-watcher -f"
+say "   - Test every link: $SSH_HINT sudo gomapping check"
 say "   - Change answers:  bash setup/install-proxmox.sh --reconfigure"
 [[ $DRY_RUN -eq 1 || "${WATCHER_STATE:-running}" == running ]] || exit 2
 exit 0

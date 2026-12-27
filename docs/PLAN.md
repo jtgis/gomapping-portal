@@ -1,4 +1,4 @@
-# nbdronemap plan
+# gomapping drone portal: plan
 
 ## Goal
 
@@ -49,7 +49,7 @@ Every change writes a line to the job history the customer sees.
 5. It runs NodeODM with the products the customer asked for, plus any options you set on the job.
 6. Results go to the NAS `results/` folder with a small web preview and contours if asked. Local scratch is deleted.
 7. The job becomes `awaiting_approval` and you get a push (ntfy) and/or email with a link to the job.
-8. You look at it in the Admin page, add any custom result files, pick the number of days, and approve with a bill or as free (`nbdrone approve` approves free).
+8. You look at it in the Admin page, add any custom result files, pick the number of days, and approve with a bill or as free (`gomapping approve` approves free).
 9. If you sent a bill, the job waits as `awaiting_payment` until it's paid (by Stripe or marked paid by you). The customer can get an email that their results are ready once paid.
 10. The watcher uploads only the files you'd publish to R2 `results/<job>/` and marks the job delivered with an expiry date.
 11. Every 30 minutes the watcher removes results past their date and marks them expired. Republish copies them up again from the NAS.

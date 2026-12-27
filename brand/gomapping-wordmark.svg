@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 40" width="220" height="40">
+  <!-- Placeholder wordmark for gomapping. The mark is a ground control target. Swap this file for a final logo when you have one. -->
+  <g transform="translate(2 4)">
+    <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="2" fill="#0c1b2a" stroke="#0c1b2a" stroke-width="1.5"/>
+    <rect x="4" y="4" width="12" height="12" fill="#e8a317"/>
+    <rect x="16" y="16" width="12" height="12" fill="#e8a317"/>
+    <rect x="4" y="16" width="12" height="12" fill="#ffffff"/>
+    <rect x="16" y="4" width="12" height="12" fill="#ffffff"/>
+  </g>
+  <text x="44" y="28" font-family="'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="600" letter-spacing="-0.3" fill="#0c1b2a">gomapping</text>
+</svg>

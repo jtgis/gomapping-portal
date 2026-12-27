@@ -1,8 +1,10 @@
-# nbdronemap
+# gomapping-portal
 
-A customer portal for a drone mapping service. Customers make an account, then either draw the area they want flown or upload photos they already took. Flight requests come to you for a quote. Uploads are processed with OpenDroneMap on your own Proxmox VM, copied to your NAS, and put back on the portal for download only after you approve and the customer pays (or you make the job free), with an expiry date you control.
+The customer portal for **gomapping** drone mapping. Customers make an account, then either draw the area they want flown or upload photos they already took. Flight requests come to you for a quote. Uploads are processed with OpenDroneMap on your own Proxmox VM, copied to your NAS, and put back on the portal for download only after you approve and the customer pays (or you make the job free), with an expiry date you control.
 
-**Live:** not deployed yet (planned: drone.gomapping.ca) · Part of [nbapps.ca](https://nbapps.ca)
+**Address:** drone.gomapping.ca
+
+The look (colours, type, the placeholder mark) is described in [brand/README.md](brand/README.md). To check it without accounts, open `docs/style-preview.html`.
 
 ---
 
